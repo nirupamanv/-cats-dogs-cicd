@@ -30,9 +30,16 @@ jobs:
         run: |
           docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/cats-dogs-app:${{ github.run_number }} .
 
-      - name: Login to Docker Hub
+           - name: Login to Docker Hub
+        shell: powershell
+        env:
+          DOCKER_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKER_PASS: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
-          echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+          $securePass = ConvertTo-SecureString $env:DOCKER_PASS -AsPlainText -Force
+          $credential = New-Object System.Management.Automation.PSCredential($env:DOCKER_USER, $securePass)
+          $credential.GetNetworkCredential().Password | docker login -u $env:DOCKER_USER --password-stdin
+          if ($LASTEXITCODE -ne 0) { throw "Docker login failed" }ts.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
 
       - name: Push Docker image
         run: |
