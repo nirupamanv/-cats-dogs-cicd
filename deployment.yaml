@@ -1,0 +1,50 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: cats-dogs-deployment
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: cats-dogs
+
+  template:
+    metadata:
+      labels:
+        app: cats-dogs
+
+    spec:
+      containers:
+        - name: cats-dogs-container
+          image: cats-dogs-app:v1
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: cats-dogs-config
+          env:
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: cats-dogs-secret
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cats-dogs-secret
+                  key: DB_PASSWORD
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+
+            limits:
+              cpu: "500m"
+              memory: "128Mi"

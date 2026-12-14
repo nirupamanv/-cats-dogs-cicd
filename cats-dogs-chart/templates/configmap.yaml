@@ -1,0 +1,8 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+data:
+  APP_NAME: {{ .Values.appConfig.APP_NAME | quote }}
+  APP_ENV: {{ .Values.appConfig.APP_ENV | quote }}

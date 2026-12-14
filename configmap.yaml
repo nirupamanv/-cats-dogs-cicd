@@ -1,0 +1,9 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cats-dogs-config
+data:
+  APP_NAME: "Cats vs Dogs Application"
+  APP_ENV: "Production"
+  WELCOME_MESSAGE: "Welcome to Cats vs Dogs"

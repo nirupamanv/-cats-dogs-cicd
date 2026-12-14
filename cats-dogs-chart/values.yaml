@@ -1,0 +1,17 @@
+
+replicaCount: 2
+
+image:
+  repository: cats-dogs-app
+  tag: "v2"
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 80
+  nodePort: 30081
+
+appConfig:
+  APP_NAME: "Cats vs Dogs Application"
+  APP_ENV: "Production"
