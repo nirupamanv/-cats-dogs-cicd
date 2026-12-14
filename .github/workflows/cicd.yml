@@ -11,7 +11,7 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - name: Checkout code
+      - name: Checkout source code
         uses: actions/checkout@v4
 
       - name: Test application
@@ -28,24 +28,32 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/cats-dogs-app:${{ github.run_number }} .
+          docker build -t nirupamanv/cats-dogs-app:${{ github.run_number }} .
 
-           - name: Login to Docker Hub
+      - name: Login to Docker Hub
         shell: powershell
         env:
           DOCKER_USER: ${{ secrets.DOCKERHUB_USERNAME }}
           DOCKER_PASS: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:DOCKER_USER)) {
+            throw "Docker Hub username secret is empty"
+          }
+          if ([string]::IsNullOrWhiteSpace($env:DOCKER_PASS)) {
+            throw "Docker Hub token secret is empty"
+          }
           $securePass = ConvertTo-SecureString $env:DOCKER_PASS -AsPlainText -Force
           $credential = New-Object System.Management.Automation.PSCredential($env:DOCKER_USER, $securePass)
           $credential.GetNetworkCredential().Password | docker login -u $env:DOCKER_USER --password-stdin
-          if ($LASTEXITCODE -ne 0) { throw "Docker login failed" }ts.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+          if ($LASTEXITCODE -ne 0) {
+            throw "Docker login failed. Check Docker Hub username and PAT."
+          }
 
       - name: Push Docker image
         run: |
-          docker push ${{ secrets.DOCKERHUB_USERNAME }}/cats-dogs-app:${{ github.run_number }}
+          docker push nirupamanv/cats-dogs-app:${{ github.run_number }}
 
       - name: Deploy to Kubernetes
         run: |
-          kubectl set image deployment/cats-dogs-deployment cats-dogs-container=${{ secrets.DOCKERHUB_USERNAME }}/cats-dogs-app:${{ github.run_number }}
+          kubectl set image deployment/cats-dogs-deployment cats-dogs-container=nirupamanv/cats-dogs-app:${{ github.run_number }}
           kubectl rollout status deployment/cats-dogs-deployment
