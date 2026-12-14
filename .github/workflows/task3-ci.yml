@@ -1,0 +1,29 @@
+name: Task 3 Node.js CI Pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Task3-NodeApp/**'
+      - '.github/workflows/task3-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Task3-NodeApp/**'
+      - '.github/workflows/task3-ci.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Task3-NodeApp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Task3-NodeApp/package-lock.json
+      - run: npm ci
+      - run: npm run build
